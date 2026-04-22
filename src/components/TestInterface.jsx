@@ -1,4 +1,4 @@
-import React, { useState } from 'react';
+import React, { useState, useEffect } from 'react';
 import QuestionCard from './QuestionCard';
 
 export default function TestInterface({
@@ -10,6 +10,37 @@ export default function TestInterface({
 }) {
   const [answers, setAnswers] = useState({});
   const [showConfirmSubmit, setShowConfirmSubmit] = useState(false);
+  const [timeLeft, setTimeLeft] = useState(10);
+  const [timeExpired, setTimeExpired] = useState(false);
+
+  // Timer effect for each question
+  useEffect(() => {
+    setTimeLeft(10);
+    setTimeExpired(false);
+  }, [currentQuestionIndex]);
+
+  useEffect(() => {
+    if (timeExpired) return;
+
+    const timer = setInterval(() => {
+      setTimeLeft((prev) => {
+        if (prev <= 1) {
+          setTimeExpired(true);
+          // Auto move to next question when time expires
+          if (currentQuestionIndex < questions.length - 1) {
+            onQuestionChange(currentQuestionIndex + 1);
+          } else {
+            // If on last question, submit automatically
+            handleSubmitTest();
+          }
+          return 0;
+        }
+        return prev - 1;
+      });
+    }, 1000);
+
+    return () => clearInterval(timer);
+  }, [timeExpired, currentQuestionIndex, questions.length, onQuestionChange]);
 
   const handleAnswerSelect = (questionIndex, answer) => {
     setAnswers({
@@ -61,6 +92,9 @@ export default function TestInterface({
             </div>
             <div className="answered-count">{answeredCount} answered</div>
           </div>
+          <div className={`timer-display ${timeLeft <= 3 ? 'warning' : ''}`}>
+            ⏱️ {timeLeft}s
+          </div>
         </div>
       </div>
 
@@ -71,6 +105,7 @@ export default function TestInterface({
             questionIndex={currentQuestionIndex}
             selectedAnswer={answers[currentQuestionIndex]}
             onAnswerSelect={handleAnswerSelect}
+            timeLeft={timeLeft}
           />
 
           <div className="question-navigation">
@@ -129,20 +164,22 @@ export default function TestInterface({
       </div>
 
       {showConfirmSubmit && (
-        <div className="modal-overlay" onClick={() => setShowConfirmSubmit(false)}>
-          <div className="modal-content" onClick={(e) => e.stopPropagation()}>
-            <h3>Submit Test?</h3>
-            <p>You have answered {answeredCount} out of {questions.length} questions.</p>
-            {answeredCount < questions.length && (
-              <p className="warning">⚠️ {questions.length - answeredCount} questions remain unanswered.</p>
-            )}
-            <p>Once submitted, you cannot retake this test.</p>
+        <div className="modal-overlay">
+          <div className="modal-content">
+            <h2>Submit Test?</h2>
+            <p>Are you sure you want to submit your test? You cannot change your answers after submission.</p>
             <div className="modal-buttons">
-              <button className="btn-secondary" onClick={() => setShowConfirmSubmit(false)}>
-                Continue Test
+              <button
+                className="modal-btn-confirm"
+                onClick={handleSubmitTest}
+              >
+                Yes, Submit
               </button>
-              <button className="btn-primary" onClick={handleSubmitTest}>
-                Submit Test
+              <button
+                className="modal-btn-cancel"
+                onClick={() => setShowConfirmSubmit(false)}
+              >
+                Cancel
               </button>
             </div>
           </div>

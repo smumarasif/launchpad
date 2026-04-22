@@ -1,15 +1,18 @@
-import React from 'react';
+import React, { useState, useEffect } from 'react';
 
 export default function QuestionCard({
   question,
   questionIndex,
   selectedAnswer,
-  onAnswerSelect
+  onAnswerSelect,
+  timeLeft
 }) {
   return (
     <div className="question-card">
       <div className="question-header">
-        <h3 className="question-title">{question.question}</h3>
+        <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', marginBottom: '12px' }}>
+          <h3 className="question-title">{question.question}</h3>
+        </div>
         <span className="question-category">{question.category}</span>
       </div>
 
