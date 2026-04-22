@@ -1,29 +1,17 @@
-import React, { useState } from 'react';
+import React from 'react';
+import { BrowserRouter as Router, Routes, Route } from 'react-router-dom';
+import Landing from './pages/Landing';
 import CandidateView from './pages/CandidateView';
 import AdminDashboard from './pages/AdminDashboard';
 
 export default function App() {
-  const [currentView, setCurrentView] = useState('candidate');
-
   return (
-    <div className="app-container">
-      <div className="view-toggle">
-        <button
-          className={`toggle-btn ${currentView === 'candidate' ? 'active' : ''}`}
-          onClick={() => setCurrentView('candidate')}
-        >
-          Take Test
-        </button>
-        <button
-          className={`toggle-btn ${currentView === 'admin' ? 'active' : ''}`}
-          onClick={() => setCurrentView('admin')}
-        >
-          Admin Dashboard
-        </button>
-      </div>
-
-      {currentView === 'candidate' && <CandidateView />}
-      {currentView === 'admin' && <AdminDashboard />}
-    </div>
+    <Router>
+      <Routes>
+        <Route path="/" element={<Landing />} />
+        <Route path="/candidate" element={<CandidateView />} />
+        <Route path="/admin" element={<AdminDashboard />} />
+      </Routes>
+    </Router>
   );
 }
